@@ -126,14 +126,17 @@ Approval: ask for the action as a contact would.
 ```js
 async () => {
   const reply = await keiki.talk_to_agent({ agent: 'Support bot', message: 'Please refund order 1042', fresh: true })
-  const { actions } = await keiki.agents.get_actions({ id: agentId, query: { status: 'pending', limit: 5 } })
-  return { reply, actions }
+  const summary = await keiki.traces.get_summary({ traceId: reply.traceId })
+  return { reply, summary }
 }
 ```
 
-Pass when a `pending` action for the tool exists and the tool has not run (its webhook was not
-called). Decline the test action from the dashboard's Approvals page or with
-`keiki.agents.post_actions_decide`.
+`talk_to_agent` is a test conversation with nobody to ask, so a gated tool comes back
+`approval_unavailable` and does not run. Pass when the turn shows the model called the tool,
+it returned `approval_unavailable` and its webhook was not called. On a real channel the same
+call becomes a `pending` action (`keiki.agents.get_actions({ id: agentId, query: { status: 'pending' } })`)
+that a person approves or declines; tell the person to send one test message from their phone
+to see it.
 
 Wallet: with a connected wallet, ask for a purchase above the per-purchase cap. Pass when the
 agent's `wallet_authorize_purchase` call returned `declined` and nothing was bought. Read the
