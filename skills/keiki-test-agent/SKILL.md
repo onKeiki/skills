@@ -122,7 +122,8 @@ async () => {
 A turn that
 cannot be taped faithfully is refused with the reason; skip it. Under zero data retention,
 Replay is unavailable. A run needs at least one tape in the corpus: with none, wait for
-captured traffic and pin again.
+captured traffic and pin into the same corpus again. A corpus name is unique per agent, so find
+the existing one with `keiki.replay.get_corpora({ query: { agent_id } })` instead of creating it twice.
 
 ## 4. Replay a prompt change
 
