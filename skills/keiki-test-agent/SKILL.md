@@ -101,22 +101,28 @@ async () => keiki.replay.put_settings({ body: { agent_id, capture_enabled: true 
 ```
 
 From then on, finished production turns that pass the agent's quality review are taped. To
-freeze specific turns now, create a corpus and pin them by trace id:
+freeze turns that already happened, create a corpus and pin recent completed turns by trace id.
+`traces.get` filters on trace metadata (contact, model, tool names, errors), not message text,
+so narrow by `tool` when a topic maps to a tool, and read a turn with `keiki.traces.get_summary`
+when you need to know what it was about:
 
 ```js
 async () => {
-  const { corpus } = await keiki.replay.post_corpora({ body: { agent_id, name: 'refund questions' } })
-  const { traces } = await keiki.traces.get({ query: { agent: agent_id, q: 'refund', range: '30d', limit: 20 } })
+  const { corpus } = await keiki.replay.post_corpora({ body: { agent_id, name: 'recent turns' } })
+  const { traces } = await keiki.traces.get({ query: { agent: agent_id, status: 'completed', range: '30d', limit: 30 } })
+  const refused = []
   for (const t of traces) {
-    try { await keiki.replay.post_corpora_tapes({ id: corpus.id, body: { trace_id: t.traceId } }) } catch {}
+    try { await keiki.replay.post_corpora_tapes({ id: corpus.id, body: { trace_id: t.traceId } }) }
+    catch (error) { refused.push({ traceId: t.traceId, reason: String(error) }) }
   }
-  return keiki.replay.get_corpora_by_id({ id: corpus.id })
+  return { corpus: await keiki.replay.get_corpora_by_id({ id: corpus.id }), refused }
 }
 ```
 
 A turn that
 cannot be taped faithfully is refused with the reason; skip it. Under zero data retention,
-Replay is unavailable.
+Replay is unavailable. A run needs at least one tape in the corpus: with none, wait for
+captured traffic and pin again.
 
 ## 4. Replay a prompt change
 

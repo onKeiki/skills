@@ -64,16 +64,26 @@ the approver, removed before the tool runs. Add `approvalProof: 'verified'` when
 words is not enough and the decision must be a Face ID card, a Slack button or the dashboard.
 
 When the approved call arrives, the webhook body carries `context.approval`
-(`{ actionId, decidedVia, decidedBy }`). Make the endpoint refuse a call without it, so the
-refund cannot run unapproved even if something else calls the URL.
+(`{ actionId, decidedVia, decidedBy }`). `context.approval` only means something in a signed
+body: Keiki signs tool webhooks (`X-Keiki-Timestamp`, `X-Keiki-Signature`) only when the agent
+has an [identity webhook](https://onkeiki.com/docs/identity), whose secret signs them. Configure
+one, then make the endpoint verify the signature and refuse any call that is unsigned or has no
+`context.approval`, so nothing else can call the URL and run the refund.
 
 ### A tool from a connected MCP server
 
+The call replaces the preset's whole policy: its default and every per-tool choice. Read the
+current one first and send it back with only the risky tools changed, so no `ask` or `deny`
+already set is lost:
+
 ```js
-async () => keiki.agents.put_mcp_presets_tool_permissions({
-  id: agentId, presetId,
-  body: { defaultPermission: 'allow', toolPermissions: { create_refund: 'ask', delete_customer: 'deny' } },
-})
+async () => {
+  const { defaultPermission, storedPermissions } = await keiki.agents.get_mcp_presets_tools({ id: agentId, presetId })
+  return keiki.agents.put_mcp_presets_tool_permissions({
+    id: agentId, presetId,
+    body: { defaultPermission, toolPermissions: { ...storedPermissions, create_refund: 'ask' } },
+  })
+}
 ```
 
 ### A tool that lives in this codebase (external harness)

@@ -112,7 +112,7 @@ import { createTurnClient, keikiMessagesPrompt, verifyKeikiDispatch } from '@onk
 // turnKeys: {} accepts Keiki's platform signature, so the app holds no secret.
 const request = await verifyKeikiDispatch({ rawBody, headers }, { turnKeys: {} })
 if (request.kind === 'turn') {
-  const turn = createTurnClient({ turnUrl: request.turn.turnUrl, turnToken: request.turnToken })
+  const turn = createTurnClient({ turnUrl: request.turn.keiki.turnUrl, turnToken: request.turnToken })
   const answer = await runExistingAgent(keikiMessagesPrompt(request.turn.messages))
   await turn.message(answer, { idempotencyKey: request.turn.turnId })
   await turn.complete({ status: 'completed' })
@@ -134,7 +134,7 @@ agent → Pull → Create key**. Then loop:
 GET https://onkeiki.com/api/v1/harness/inbox/next?wait=25   Authorization: Bearer $KEIKI_API_KEY
 → { turn: null } | { turn: { messages, turnToken, keiki: { turnUrl } } }
 POST {turnUrl}/messages  { text, idempotencyKey }            Authorization: Bearer <turnToken>
-POST {turnUrl}/complete  { status: 'completed' }
+POST {turnUrl}/complete  { status: 'completed' }             Authorization: Bearer <turnToken>
 ```
 
 To push to a local server instead, run the tunnel with the same key:
