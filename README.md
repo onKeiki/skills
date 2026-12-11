@@ -14,7 +14,7 @@ Then ask your coding agent:
 | --- | --- | --- |
 | "Make my agent reachable on iMessage, WhatsApp and Slack" | [`keiki-go-live`](skills/keiki-go-live/SKILL.md) | Finds the agent in your codebase (AI SDK, Flue, Eve, or any other loop), connects it to Keiki as an external harness, or builds one on Keiki. Tests it, connects the channels, and reports the number to text. |
 | "Test my agent against real conversations" | [`keiki-test-agent`](skills/keiki-test-agent/SKILL.md) | Builds an eval suite from the agent's production conversations, runs it, turns on Replay capture, and replays real turns under a proposed prompt before it ships. |
-| "Add approval before my agent issues refunds" / "Give it a spending limit" | [`keiki-guardrails`](skills/keiki-guardrails/SKILL.md) | Puts `approval: "ask"` on risky tools, sets wallet caps, then triggers both to prove a refund waits for a person and an over-limit purchase is declined. |
+| "Add approval before my agent issues refunds" / "Give it a spending limit" | [`keiki-guardrails`](skills/keiki-guardrails/SKILL.md) | Puts `approval: "ask"` on risky tools, sets wallet caps, and checks that a refund is held. Tests over-limit purchases when test checkout is available. |
 
 ## Requirements
 

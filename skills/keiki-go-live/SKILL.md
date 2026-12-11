@@ -137,6 +137,12 @@ POST {turnUrl}/messages  { text, idempotencyKey }            Authorization: Bear
 POST {turnUrl}/complete  { status: 'completed' }             Authorization: Bearer <turnToken>
 ```
 
+The inbox returns Keiki messages, not AI SDK `ModelMessage[]`. If the existing agent
+takes a text prompt, pass `keikiMessagesPrompt(turn.messages)` from `@onkeiki/channels`.
+If it takes AI SDK messages, append
+`{ role: 'user', content: keikiMessagesPrompt(turn.messages) }` to its existing history.
+The `messages` passed to `onTurn` by `createKeikiHandler` in step 3b are already converted.
+
 To push to a local server instead, run the tunnel with the same key:
 `curl -fsSL https://onkeiki.com/api/v1/harness/tunnel.sh | KEIKI_API_KEY=… PORT=3000 TURN_PATH=/keiki/turn sh`.
 
